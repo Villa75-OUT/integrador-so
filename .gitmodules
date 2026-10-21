@@ -4,3 +4,6 @@
 [submodule "Avalos"]
 	path = Avalos
 	url = https://github.com/avalossaldanajosedaniel-hub/so-proyecto.git
+[submodule "Bautista"]
+	path = Bautista
+	url = https://github.com/elcafecitoconmokaautista/so-proyecto
