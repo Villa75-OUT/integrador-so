@@ -6,13 +6,13 @@
 ## Integrantes del Equipo
 * **[Jose Daniel Villa Elicea]** - Dominio: Estacionamiento
 * **[Jose Jafed Bautista Garcia ]** - Dominio: Pizzeria
-* **[Jose Daniel Avalos Saldana]** - Dominio: Taller
+* **[Jose Daniel Avalos Saldana]** - Dominio: Tienda de equipos de redes
 
 ## 1. Demostración de Procesos (Semanas 1 y 2)
 Las tres sucursales están corriendo en paralelo en la misma máquina. La evidencia gráfica se encuentra en el archivo `procesos.png` (o `.jpg`) en este repositorio.
 * **PID Sucursal 1 (Estacionamiento):** []
 * **PID Sucursal 2 (Pizzeria):** []
-* **PID Sucursal 3 (Taller):** []
+* **PID Sucursal 3 (Tienda de equipos de redes):** []
 
 ## 2. Acuerdos del Equipo
 Para que las tres sucursales puedan conectarse y comunicarse correctamente con el Servidor Central, establecimos los siguientes parámetros unificados:
