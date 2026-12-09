@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: TIENDA_EQUIPOS_REDES
+ID: P13R01
+Producto: router
+Cantidad: 1
+Estado: PROCESADO
+Recibido: 1796829700029

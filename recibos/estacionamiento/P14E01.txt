@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: ESTACIONAMIENTO
+ID: P14E01
+Producto: automovil
+Cantidad: 1
+Estado: PROCESADO
+Recibido: 1796830334168

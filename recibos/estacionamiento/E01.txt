@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: ESTACIONAMIENTO
+ID: E01
+Producto: automovil
+Cantidad: 1
+Estado: PROCESADO
+Recibido: 1796829374324
