@@ -1,9 +1,0 @@
-[submodule "Villa"]
-	path = Villa
-	url = https://github.com/Villa75-OUT/so-proyecto
-[submodule "Avalos"]
-	path = Avalos
-	url = https://github.com/avalossaldanajosedaniel-hub/so-proyecto.git
-[submodule "Bautista"]
-	path = Bautista
-	url = https://github.com/elcafecitoconmokaautista/so-proyecto

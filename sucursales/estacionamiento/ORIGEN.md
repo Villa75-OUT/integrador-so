@@ -1,0 +1,1 @@
+Origen: `Villa75-OUT/so-proyecto`, commit `f850b35a99b9f60606a39c39c29021f18d2c4c6f`. Se copiaron clases principales de servidor, buffer, planificador, pedido, inventario, producto y generador, además del catálogo.

@@ -1,0 +1,10 @@
+EST001;Lote Autos Sedán;2.50;50
+EST002;Lote Camionetas y SUV;3.50;30
+EST003;Zona Motocicletas;1.20;40
+EST004;Espacio Vehículos Eléctricos con Carga;4.00;10
+EST005;Lugar Preferencial Movilidad Reducida;2.00;15
+EST006;Pensión Mensual Noche;45.00;20
+EST007;Pensión Mensual 24 Horas;85.00;25
+EST008;Espacio Bicicletas;0.80;60
+EST009;Zona Autobuses y Minivans;8.00;8
+EST010;Lote VIP Techado;5.50;12
