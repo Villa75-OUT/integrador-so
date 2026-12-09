@@ -1,0 +1,56 @@
+# Semana 14 — Medición del costo de entrada/salida
+
+Fecha: 09/12/2026
+Herramienta: strace 6.19
+Método: strace -f -c
+Puerto del servidor: 5053
+Capacidad por sucursal: 50 pedidos
+Demora de procesamiento: 20 ms
+
+## Objetivo
+
+Medir las llamadas al sistema realizadas por el servidor central y los tres adaptadores de sucursal, utilizando strace para obtener cantidad de llamadas, tiempo acumulado y errores reportados.
+
+## Carga de prueba
+
+Se enviaron dos pedidos por cada sucursal:
+
+- Estacionamiento: P14E01 y P14E02.
+- Farmacia: P14F01 y P14F02.
+- Tienda de redes: P14R01 y P14R02.
+
+Los seis pedidos aparecen registrados como PROCESADO en datos/central.log.
+
+## Resultados
+
+| Proceso | Llamadas | Tiempo acumulado (s) | Errores |
+|---|---:|---:|---:|
+| Servidor central | 68878 | 18.183529 | 32688 |
+| Estacionamiento | 2364 | 0.129276 | 224 |
+| Farmacia | 2364 | 0.141680 | 205 |
+| Tienda de redes | 2504 | 0.149148 | 246 |
+
+## Análisis
+
+En el servidor central, la llamada futex representó el 93.88 % del tiempo acumulado, con 66611 llamadas. También se registraron cuatro llamadas accept, relacionadas con la aceptación de conexiones.
+
+En los adaptadores, futex concentró entre el 95.74 % y el 96.63 % del tiempo acumulado. Los tiempos totales fueron similares, entre 0.129276 y 0.149148 segundos.
+
+La mayor parte del tiempo medido corresponde a sincronización interna de Java y no exclusivamente a operaciones de entrada/salida.
+
+Los errores que presenta strace corresponden a llamadas al sistema que devolvieron códigos de error. No deben interpretarse directamente como pedidos fallidos, ya que los seis pedidos de la prueba fueron procesados correctamente.
+
+## Conclusión
+
+La medición permitió observar el comportamiento de los cuatro procesos y comparar sus llamadas al sistema. Los adaptadores presentaron tiempos acumulados similares bajo una carga equivalente de dos pedidos cada uno.
+
+El servidor central registró una cantidad considerablemente mayor de llamadas debido a su funcionamiento concurrente y a la actividad interna de la máquina virtual de Java.
+
+Se cumplió el objetivo de obtener estadísticas mediante strace -c para los cuatro procesos.
+
+## Archivos de medición
+
+- logs/strace-central.txt
+- logs/strace-estacionamiento.txt
+- logs/strace-farmacia.txt
+- logs/strace-tienda-redes.txt

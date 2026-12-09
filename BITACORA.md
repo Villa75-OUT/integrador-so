@@ -24,12 +24,27 @@
 - Evidencia: `evidencias/contrapresion.txt`.
 
 ## Semana 13 — Recibos y registro consolidado
-- Implementado: log consolidado `datos/central.log` y recibos individuales por sucursal en `recibos/`.
-- Pendiente: validar persistencia y auditar apertura/cierre de descriptores con una ejecución.
+
+- Implementado: registro consolidado `datos/central.log` y recibos individuales por sucursal.
+- Validación ejecutada el 09/12/2026 con seis pedidos, dos por sucursal.
+- Se generaron seis recibos y seis registros consolidados.
+- Después del apagado y reinicio se conservaron los seis recibos y los seis registros.
+- Descriptores iniciales: 6.
+- Descriptores después de procesar los pedidos: 6.
+- No se observó acumulación de descriptores durante la prueba.
+- Se verificó el apagado ordenado del servidor.
+- Evidencia: `evidencias/persistencia_descriptores.txt`.
 
 ## Semana 14 — Costo de entrada/salida
-- Pendiente: medir con `strace -c` los cuatro procesos y guardar resultados.
-- Evidencia pendiente.
+
+- Se utilizó `strace 6.19` con la opción `-f -c`.
+- Se midieron el servidor central y los tres adaptadores.
+- Se enviaron dos pedidos por sucursal.
+- Los seis pedidos quedaron registrados como procesados.
+- Se recopilaron cantidad de llamadas al sistema, tiempo acumulado y errores reportados.
+- Se identificó que `futex` concentró la mayor parte del tiempo medido.
+- Se elaboró el análisis comparativo de los cuatro procesos.
+- Evidencia: `evidencias/costo_entrada_salida.txt`.
 
 ## Decisiones
 - Protocolo: TCP + NDJSON UTF-8.
