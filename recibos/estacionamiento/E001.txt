@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: ESTACIONAMIENTO
+ID: E001
+Producto: motocicleta
+Cantidad: 1
+Estado: PROCESADO
+Recibido: 1796828400081

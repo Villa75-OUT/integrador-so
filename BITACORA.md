@@ -30,3 +30,33 @@
 - Planificador Round Robin; FIFO dentro de cada sucursal.
 - Pool de conexiones fijo de cuatro hilos con cola acotada de 64 conexiones en espera.
 - No se registran cifras ni evidencias hasta obtenerlas en una ejecución real.
+
+
+## Validación de integración inicial — 09/12/2026
+
+Se ejecutó `./scripts/prueba-integracion.sh` en Ubuntu.
+
+Resultados observados:
+- Compilación del servidor central y los tres adaptadores completada correctamente.
+- Conexión TCP exitosa desde Estacionamiento, Farmacia y Tienda de equipos de redes.
+- Se enviaron seis pedidos de prueba: dos por sucursal.
+- Los seis pedidos recibieron respuesta `ACEPTADO`.
+- El servidor procesó los seis pedidos y registró su estado como `PROCESADO`.
+- Se generaron seis recibos individuales, organizados por sucursal.
+- Se generó el registro consolidado `datos/central.log`.
+
+Archivos generados:
+- `recibos/estacionamiento/E001.txt`
+- `recibos/estacionamiento/E002.txt`
+- `recibos/farmacia/F001.txt`
+- `recibos/farmacia/F002.txt`
+- `recibos/tienda_equipos_redes/R001.txt`
+- `recibos/tienda_equipos_redes/R002.txt`
+
+Se inspeccionó un recibo de cada sucursal y se verificaron sus campos: sucursal, ID, producto, cantidad y estado.
+
+Alcance de esta validación:
+- Se comprobó la comunicación y el procesamiento básico.
+- Todavía no se ha demostrado la planificación Round Robin bajo carga concurrente.
+- Sigue pendiente probar la saturación de las colas y los rechazos.
+- Sigue pendiente auditar la persistencia y los descriptores de archivos.
