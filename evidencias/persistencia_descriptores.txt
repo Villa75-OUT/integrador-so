@@ -1,0 +1,73 @@
+# Evidencia de persistencia y control de descriptores
+
+**Fecha:** 09/12/2026  
+**Entorno:** Ubuntu  
+**Puerto:** 5052  
+**Capacidad por sucursal:** 10 pedidos  
+**Demora de procesamiento:** 100 ms
+
+## Objetivo
+
+Comprobar que los recibos individuales y el registro consolidado permanecen almacenados después del apagado y reinicio del servidor central. También verificar que las conexiones no provoquen acumulación de descriptores de archivos.
+
+## Procedimiento
+
+1. Se inició el servidor central.
+2. Se midió la cantidad inicial de descriptores mediante `/proc/<PID>/fd`.
+3. Se enviaron seis pedidos, dos por sucursal.
+4. Se esperó a que todos fueran procesados.
+5. Se midió nuevamente la cantidad de descriptores.
+6. Se apagó el servidor mediante SIGTERM.
+7. Se verificó la existencia de los recibos y registros.
+8. Se reinició el servidor y se comprobó nuevamente la persistencia.
+9. Se apagó el segundo proceso ordenadamente.
+
+## Resultados de procesamiento
+
+Se enviaron seis pedidos:
+
+- Estacionamiento: P13E01 y P13E02.
+- Farmacia: P13F01 y P13F02.
+- Tienda de redes: P13R01 y P13R02.
+
+Los seis fueron aceptados y procesados correctamente.
+
+## Persistencia
+
+Después del primer apagado se encontraron:
+
+- 6 recibos individuales.
+- 6 registros correspondientes en `datos/central.log`.
+
+Después del reinicio se volvieron a contar:
+
+- 6 recibos individuales.
+- 6 registros consolidados.
+
+Esto demuestra que los archivos permanecieron almacenados y no fueron eliminados al detener el proceso.
+
+## Control de descriptores
+
+| Medición | Descriptores abiertos |
+|---|---:|
+| Inicial | 6 |
+| Después de procesar seis pedidos | 6 |
+| Variación | 0 |
+
+No se observó crecimiento en la cantidad de descriptores abiertos después de las conexiones y escrituras.
+
+La implementación utiliza `Files.writeString()` para las operaciones de escritura, evitando mantener flujos de escritura abiertos permanentemente.
+
+## Apagado
+
+En ambas ejecuciones se observó el mensaje:
+
+`ServidorCentral detenido.`
+
+## Conclusión
+
+Las pruebas confirman que el registro consolidado y los recibos individuales persisten después del apagado y reinicio del servidor.
+
+También se comprobó que la cantidad de descriptores abiertos regresó al valor inicial después de atender las conexiones, sin evidencia de acumulación durante esta prueba.
+
+**Resultado: validación satisfactoria de persistencia y control de descriptores.**
