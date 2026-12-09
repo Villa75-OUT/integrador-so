@@ -13,6 +13,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.LongAdder;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +27,10 @@ public final class ServidorCentral {
     private final Set<String> idsRecibidos = ConcurrentHashMap.newKeySet();
     private final Object registroLock = new Object();
     private final int demoraMs;
+    private final int capacidad;
+    private final Map<String, LongAdder> aceptados = new LinkedHashMap<>();
+    private final Map<String, LongAdder> rechazados = new LinkedHashMap<>();
+    private final Map<String, AtomicInteger> maximos = new LinkedHashMap<>();
     private volatile boolean ejecutando = true;
     private ServerSocket servidor;
     private ThreadPoolExecutor conexiones;
@@ -35,8 +41,12 @@ public final class ServidorCentral {
         if (capacidad < 1) throw new IllegalArgumentException("La capacidad debe ser positiva");
         if (demoraMs < 0) throw new IllegalArgumentException("La demora no puede ser negativa");
         this.demoraMs = demoraMs;
+        this.capacidad = capacidad;
         for (String sucursal : SUCURSALES) {
             colas.put(sucursal, new ArrayBlockingQueue<>(capacidad));
+            aceptados.put(sucursal, new LongAdder());
+            rechazados.put(sucursal, new LongAdder());
+            maximos.put(sucursal, new AtomicInteger());
         }
     }
 
@@ -52,8 +62,7 @@ public final class ServidorCentral {
         Runtime.getRuntime().addShutdownHook(new Thread(this::cerrar, "apagado-central"));
         System.out.println("ServidorCentral listo | PID=" + ProcessHandle.current().pid()
                 + " | puerto=" + puerto + " | capacidad_por_sucursal="
-                + colas.values().iterator().next().remainingCapacity()
-                + " | politica=ROUND_ROBIN");
+                + capacidad + " | politica=ROUND_ROBIN");
 
         while (ejecutando) {
             try {
@@ -77,9 +86,31 @@ public final class ServidorCentral {
         if (!idsRecibidos.add(clave)) return "ERROR";
         if (!cola.offer(pedido)) {
             idsRecibidos.remove(clave);
+            rechazados.get(pedido.sucursal).increment();
+            imprimirEstadoCola(pedido.sucursal);
             return "RECHAZADO";
         }
+        aceptados.get(pedido.sucursal).increment();
+        maximos.get(pedido.sucursal).accumulateAndGet(cola.size(), Math::max);
+        imprimirEstadoCola(pedido.sucursal);
         return "ACEPTADO";
+    }
+
+    private void imprimirEstadoCola(String sucursal) {
+        ArrayBlockingQueue<PedidoCentral> cola = colas.get(sucursal);
+        System.out.println("COLA " + sucursal + " ocupacion=" + cola.size()
+                + "/" + capacidad + " aceptados=" + aceptados.get(sucursal).sum()
+                + " rechazados=" + rechazados.get(sucursal).sum());
+    }
+
+    private void imprimirResumenColas() {
+        for (String sucursal : SUCURSALES) {
+            System.out.println("RESUMEN_COLA " + sucursal
+                    + " aceptados=" + aceptados.get(sucursal).sum()
+                    + " rechazados=" + rechazados.get(sucursal).sum()
+                    + " ocupacion_maxima=" + maximos.get(sucursal).get()
+                    + "/" + capacidad);
+        }
     }
 
     private void planificarRoundRobin() {
@@ -177,6 +208,7 @@ public final class ServidorCentral {
             try { planificador.join(10000); }
             catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
         }
+        imprimirResumenColas();
         System.out.println("ServidorCentral detenido.");
     }
 

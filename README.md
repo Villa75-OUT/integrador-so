@@ -1,6 +1,6 @@
 # Proyecto Integrador — Servidor Central Multi-Sucursal
 
-## Equipo y dominios
+## Equipo y dominios acordados
 
 | Integrante | Dominio | Carpeta |
 |---|---|---|
@@ -8,74 +8,44 @@
 | José Jafed Bautista García | Farmacia | `sucursales/farmacia/` |
 | José Daniel Avalos Saldaña | Tienda de equipos de redes | `sucursales/tienda-redes/` |
 
-Códigos en `equipo.csv`.
+Los códigos de equipo se conservan en `equipo.csv`.
 
-## Arquitectura
+## Estructura
 
-- `src/`: servidor central y clases compartidas.
-- `sucursales/<dominio>/`: código y datos de cada proyecto individual.
-- `datos/central.log`: registro consolidado generado por el Central.
-- `recibos/<sucursal>/`: recibos individuales generados por el Central.
-- `evidencias/`: resultados de pruebas integradas.
-- `scripts/`: compilación y prueba básica del protocolo.
+- `src/`: servidor central y componentes compartidos.
+- `sucursales/estacionamiento/`: fuentes principales y catálogo de Villa.
+- `sucursales/farmacia/`: fuentes principales, datos y scripts tomados de la **raíz** del repositorio de Bautista; no se tomó la subcarpeta `so-proyecto/`.
+- `sucursales/tienda-redes/`: fuentes principales y catálogo de Avalos.
+- `datos/central.log`: registro consolidado del Central.
+- `evidencias/`: pruebas integradas.
+- `BITACORA.md`: bitácora conjunta de semanas 10 a 14.
+
+Las fuentes de cada sucursal se mantienen separadas para evitar colisiones entre clases Java con nombres iguales. Se copiaron las clases principales y catálogos necesarios; las pruebas auxiliares permanecen en sus repositorios de origen.
+
+## Procedencia
+
+- Villa: `Villa75-OUT/so-proyecto`, commit `f850b35a99b9f60606a39c39c29021f18d2c4c6f`.
+- Avalos: `avalossaldanajosedaniel-hub/so-proyecto`, commit `5ac6cccb20124bf5aa00adbf82f3633fd7a98bb5`.
+- Bautista: `elcafecitoconmokaautista/so-proyecto`, commit `aca28d2c9435c2775c0003925c393b27b3a8bfd1`.
+
+## Dominio de Bautista
+
+Jafed confirmó que su dominio es **Farmacia**. La carpeta y los identificadores del integrador se alinean con ese dominio. La implementación raíz que se incorporó ya se identifica como FarmaciaYa y su catálogo contiene medicamentos.
 
 ## Protocolo
 
-TCP, UTF-8 y NDJSON: un objeto JSON por línea. Los identificadores válidos son `ESTACIONAMIENTO`, `FARMACIA` y `TIENDA_EQUIPOS_REDES`. El contrato completo está en `PROTOCOLO.md`.
+Las sucursales se comunicarán con el Central mediante TCP usando NDJSON (un objeto JSON UTF-8 por línea). El contrato está en `PROTOCOLO.md`. Los generadores conservan el formato interno `ID;PRODUCTO;CANTIDAD`; cada adaptador agrega la identidad de sucursal y serializa NDJSON.
 
-## Compilar
+## Estado y ejecución
 
-Requisito: JDK 17 o superior.
+Este primer bloque incorpora las clases principales, catálogos y contrato de comunicación. El servidor central, adaptadores, colas por sucursal y pruebas integradas aún están pendientes. La compilación y ejecución integral se documentarán con comandos exactos después de implementar y probar los cuatro procesos; no se presentan comandos no verificados como funcionales.
 
-```bash
-chmod +x scripts/*.sh
-./scripts/compilar.sh
-```
+## Acuerdos técnicos
 
-El script compila el servidor central y el adaptador de cada sucursal, sin mezclar las clases históricas de los proyectos individuales que tienen nombres repetidos.
-
-## Ejecutar el sistema completo
-
-Desde la raíz del repositorio:
-
-**Terminal 1 — servidor central**
-```bash
-java -cp build/central ServidorCentral 5050 50 20
-```
-
-Argumentos: puerto, capacidad máxima por cola de sucursal y demora simulada de atención en milisegundos. Valores predeterminados: 5050, 50 y 20.
-
-**Terminal 2 — Estacionamiento**
-```bash
-printf 'E001;motocicleta;1\nE002;automovil;2\n' | java -cp build/estacionamiento ClienteSucursal 127.0.0.1 5050 ESTACIONAMIENTO
-```
-
-**Terminal 3 — Farmacia**
-```bash
-printf 'F001;paracetamol;2\nF002;ibuprofeno;1\n' | java -cp build/farmacia ClienteSucursal 127.0.0.1 5050 FARMACIA
-```
-
-**Terminal 4 — Tienda de redes**
-```bash
-printf 'R001;router;1\nR002;switch;2\n' | java -cp build/tienda-redes ClienteSucursal 127.0.0.1 5050 TIENDA_EQUIPOS_REDES
-```
-
-Para detener el Central, usar Ctrl+C en la terminal 1. Los clientes también pueden recibir datos desde los generadores existentes mediante tuberías, siempre que produzcan líneas `ID;PRODUCTO;CANTIDAD`.
-
-## Prueba automatizada básica
-
-```bash
-./scripts/prueba-integracion.sh
-```
-
-La prueba levanta el Central, conecta los tres adaptadores, envía pedidos de ejemplo y muestra el log y los recibos. Los pedidos son datos sintéticos de prueba, no ventas reales.
-
-## Archivos generados
-
-- `datos/central.log`: una línea por pedido procesado.
-- `recibos/estacionamiento/`, `recibos/farmacia/`, `recibos/tienda_equipos_redes/`: recibos de texto por pedido.
-- `logs/central-salida.txt`: salida de la prueba automatizada (no se versiona).
-
-## Alcance de este bloque
-
-Se implementó comunicación TCP, validación de pedidos, colas acotadas independientes, respuesta inmediata y planificación Round Robin en un hilo central. La integración del inventario/venta de cada sucursal, comparación de algoritmos para semana 10, mediciones de memoria, saturación formal, descriptores y `strace` quedan para bloques siguientes.
+- Todo el sistema se ejecutará desde un solo clon.
+- Cada sucursal será un proceso independiente.
+- El Central tendrá una cola acotada por sucursal y responderá con rechazo inmediato si está llena.
+- El pool de conexiones tendrá cuatro hilos y una cola acotada.
+- Se comparará cola global contra Round Robin con cargas 100, 20 y 5.
+- Las evidencias se generarán con pruebas reproducibles, no con resultados estimados.
+- Los commits se agruparán por bloques completos.

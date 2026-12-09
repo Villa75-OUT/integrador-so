@@ -1,13 +1,15 @@
 # Protocolo Central–Sucursales
 
-## Transporte y formato
+## Transporte
 
-- TCP, puerto predeterminado 5050.
-- Codificación UTF-8.
+- TCP, puerto predeterminado 5050 (configurable).
+- UTF-8.
 - NDJSON: un objeto JSON por línea terminado en LF.
 - Una conexión persistente por proceso de sucursal y una respuesta por pedido.
 
-## Sucursales válidas
+NDJSON sobre TCP evita conflictos con separadores en nombres de productos, permite responder aceptación/rechazo y extender campos sin cambiar el transporte. No requiere bibliotecas externas para Java.
+
+## Identificadores canónicos
 
 - `ESTACIONAMIENTO`
 - `FARMACIA`
@@ -16,29 +18,36 @@
 ## Solicitud
 
 ```json
-{"tipo":"PEDIDO","sucursal":"ESTACIONAMIENTO","id":"E001","producto":"motocicleta","cantidad":1}
+{"tipo":"PEDIDO","sucursal":"FARMACIA","id":"001","producto":"paracetamol","cantidad":2}
 ```
 
-Campos obligatorios: `tipo` = `PEDIDO`, sucursal canónica, ID y producto no vacíos, cantidad entero positivo.
+Todos los campos son obligatorios; `tipo` debe ser `PEDIDO`, la sucursal debe ser canónica, ID y producto no pueden estar vacíos y cantidad debe ser entero positivo.
 
-## Respuesta
+## Respuesta aceptada
 
 ```json
-{"tipo":"RESPUESTA","sucursal":"ESTACIONAMIENTO","id":"E001","estado":"ACEPTADO","mensaje":"Pedido encolado"}
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"ACEPTADO","mensaje":"Pedido encolado"}
 ```
 
-Estados: `ACEPTADO`, `RECHAZADO` (cola llena) y `ERROR` (datos inválidos o sucursal no válida).
+## Rechazo por saturación
 
-La aceptación significa que el Central admitió el pedido en la cola, no que el inventario ya haya confirmado la venta.
+```json
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"RECHAZADO","mensaje":"Cola de sucursal llena"}
+```
 
-## Contrapresión
+## Error de validación
 
-Cada sucursal tiene una cola `ArrayBlockingQueue` independiente con capacidad configurable. La admisión usa `offer` no bloqueante. Una cola llena se rechaza sin ocupar la capacidad de las otras.
+```json
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"ERROR","mensaje":"Campo cantidad inválido"}
+```
 
-## Planificación
+## Reglas de contrapresión
 
-El hilo planificador recorre las sucursales en orden circular y toma como máximo un pedido por turno de cada cola no vacía (Round Robin). Cada sucursal mantiene FIFO dentro de su cola.
+- Cada sucursal tendrá una cola acotada independiente.
+- La admisión será no bloqueante con `offer`.
+- Una cola llena produce rechazo inmediato, sin consumir capacidad de las otras.
+- El Central registra fecha/hora, sucursal, ID, producto, cantidad y resultado.
 
 ## Compatibilidad
 
-Los clientes adaptadores leen `ID;PRODUCTO;CANTIDAD`, agregan el identificador de sucursal y envían NDJSON. Los ejemplos de este documento son mensajes de prueba, no evidencia de ejecución.
+Los generadores existentes producen `ID;PRODUCTO;CANTIDAD`. El adaptador agrega la sucursal y convierte el pedido a NDJSON. Los ejemplos de este documento describen el contrato; no son evidencia de ejecución.
