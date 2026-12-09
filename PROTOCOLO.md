@@ -11,12 +11,14 @@ NDJSON sobre TCP evita conflictos con separadores en nombres de productos, permi
 
 ## Identificadores canónicos
 
-`ESTACIONAMIENTO`, `PIZZERIA`, `TIENDA_EQUIPOS_REDES`.
+- `ESTACIONAMIENTO`
+- `FARMACIA`
+- `TIENDA_EQUIPOS_REDES`
 
 ## Solicitud
 
 ```json
-{"tipo":"PEDIDO","sucursal":"ESTACIONAMIENTO","id":"001","producto":"moto","cantidad":2}
+{"tipo":"PEDIDO","sucursal":"FARMACIA","id":"001","producto":"paracetamol","cantidad":2}
 ```
 
 Todos los campos son obligatorios; `tipo` debe ser `PEDIDO`, la sucursal debe ser canónica, ID y producto no pueden estar vacíos y cantidad debe ser entero positivo.
@@ -24,19 +26,19 @@ Todos los campos son obligatorios; `tipo` debe ser `PEDIDO`, la sucursal debe se
 ## Respuesta aceptada
 
 ```json
-{"tipo":"RESPUESTA","sucursal":"ESTACIONAMIENTO","id":"001","estado":"ACEPTADO","mensaje":"Pedido encolado"}
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"ACEPTADO","mensaje":"Pedido encolado"}
 ```
 
 ## Rechazo por saturación
 
 ```json
-{"tipo":"RESPUESTA","sucursal":"ESTACIONAMIENTO","id":"001","estado":"RECHAZADO","mensaje":"Cola de sucursal llena"}
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"RECHAZADO","mensaje":"Cola de sucursal llena"}
 ```
 
 ## Error de validación
 
 ```json
-{"tipo":"RESPUESTA","sucursal":"ESTACIONAMIENTO","id":"001","estado":"ERROR","mensaje":"Campo cantidad inválido"}
+{"tipo":"RESPUESTA","sucursal":"FARMACIA","id":"001","estado":"ERROR","mensaje":"Campo cantidad inválido"}
 ```
 
 ## Reglas de contrapresión

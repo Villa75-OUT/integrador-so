@@ -5,7 +5,7 @@
 | Integrante | Dominio | Carpeta |
 |---|---|---|
 | José Daniel Villa Elicea | Estacionamiento | `sucursales/estacionamiento/` |
-| José Jafed Bautista García | Pizzería (catálogo pendiente de validar) | `sucursales/pizzeria/` |
+| José Jafed Bautista García | Farmacia | `sucursales/farmacia/` |
 | José Daniel Avalos Saldaña | Tienda de equipos de redes | `sucursales/tienda-redes/` |
 
 Los códigos de equipo se conservan en `equipo.csv`.
@@ -14,7 +14,7 @@ Los códigos de equipo se conservan en `equipo.csv`.
 
 - `src/`: servidor central y componentes compartidos.
 - `sucursales/estacionamiento/`: fuentes principales y catálogo de Villa.
-- `sucursales/pizzeria/`: fuentes principales, datos y scripts tomados de la **raíz** del repositorio de Bautista; no se tomó la subcarpeta `so-proyecto/`.
+- `sucursales/farmacia/`: fuentes principales, datos y scripts tomados de la **raíz** del repositorio de Bautista; no se tomó la subcarpeta `so-proyecto/`.
 - `sucursales/tienda-redes/`: fuentes principales y catálogo de Avalos.
 - `datos/central.log`: registro consolidado del Central.
 - `evidencias/`: pruebas integradas.
@@ -28,9 +28,9 @@ Las fuentes de cada sucursal se mantienen separadas para evitar colisiones entre
 - Avalos: `avalossaldanajosedaniel-hub/so-proyecto`, commit `5ac6cccb20124bf5aa00adbf82f3633fd7a98bb5`.
 - Bautista: `elcafecitoconmokaautista/so-proyecto`, commit `aca28d2c9435c2775c0003925c393b27b3a8bfd1`.
 
-## Observación pendiente sobre Bautista
+## Dominio de Bautista
 
-Se incorporó la versión ubicada primero en la raíz del repositorio. Esa versión todavía identifica el negocio como **FarmaciaYa** y su catálogo contiene medicamentos, aunque el dominio acordado es **Pizzería**. No se inventó ni sustituyó el catálogo. Debe adaptarse antes de validar esa sucursal.
+Jafed confirmó que su dominio es **Farmacia**. La carpeta y los identificadores del integrador se alinean con ese dominio. La implementación raíz que se incorporó ya se identifica como FarmaciaYa y su catálogo contiene medicamentos.
 
 ## Protocolo
 
