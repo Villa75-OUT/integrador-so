@@ -1,0 +1,1 @@
+Origen: `avalossaldanajosedaniel-hub/so-proyecto`, commit `5ac6cccb20124bf5aa00adbf82f3633fd7a98bb5`. Se copiaron clases principales de servidor, planificador, pedido, inventario, producto y generador, además del catálogo.

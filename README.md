@@ -1,48 +1,51 @@
-# integrador-so
+# Proyecto Integrador — Servidor Central Multi-Sucursal
 
+## Equipo y dominios acordados
 
-# Proyecto Integrador - Servidor Central Multi-Sucursal
+| Integrante | Dominio | Carpeta |
+|---|---|---|
+| José Daniel Villa Elicea | Estacionamiento | `sucursales/estacionamiento/` |
+| José Jafed Bautista García | Pizzería (catálogo pendiente de validar) | `sucursales/pizzeria/` |
+| José Daniel Avalos Saldaña | Tienda de equipos de redes | `sucursales/tienda-redes/` |
 
-## Integrantes del Equipo
-* **[Jose Daniel Villa Elicea]** - Dominio: Estacionamiento
-* **[Jose Jafed Bautista Garcia ]** - Dominio: Pizzeria
-* **[Jose Daniel Avalos Saldana]** - Dominio: Tienda de equipos de redes
+Los códigos de equipo se conservan en `equipo.csv`.
 
-## 1. Demostración de Procesos (Semanas 1 y 2)
-Las tres sucursales están corriendo en paralelo en la misma máquina. La evidencia gráfica se encuentra en el archivo `procesos.png` (o `.jpg`) en este repositorio.
-* **PID Sucursal 1 (Estacionamiento):** []
-* **PID Sucursal 2 (Pizzeria):** []
-* **PID Sucursal 3 (Tienda de equipos de redes):** []
+## Estructura
 
-## 2. Acuerdos del Equipo
-Para que las tres sucursales puedan conectarse y comunicarse correctamente con el Servidor Central, establecimos los siguientes parámetros unificados:
+- `src/`: servidor central y componentes compartidos.
+- `sucursales/estacionamiento/`: fuentes principales y catálogo de Villa.
+- `sucursales/pizzeria/`: fuentes principales, datos y scripts tomados de la **raíz** del repositorio de Bautista; no se tomó la subcarpeta `so-proyecto/`.
+- `sucursales/tienda-redes/`: fuentes principales y catálogo de Avalos.
+- `datos/central.log`: registro consolidado del Central.
+- `evidencias/`: pruebas integradas.
+- `BITACORA.md`: bitácora conjunta de semanas 10 a 14.
 
-### Formato de línea de pedido
-Acordamos utilizar el formato `ID;PRODUCTO;CANTIDAD;SUCURSAL` separado por punto y coma (`;`).
+Las fuentes de cada sucursal se mantienen separadas para evitar colisiones entre clases Java con nombres iguales. Se copiaron las clases principales y catálogos necesarios; las pruebas auxiliares permanecen en sus repositorios de origen.
 
-### Modelo de concurrencia
-Elegimos un **Pool de hilos con tamaño fijo (FixedThreadPool de 4 hilos)**. Se eligió este argumento porque limita el número máximo de cajeros (o conexiones por socket en la Unidad 6) procesados simultáneamente. Esto previene que un pico masivo de peticiones sature el CPU o agote la memoria RAM del servidor mediante la creación descontrolada de hilos (`nlwp`).
+## Procedencia
 
-### Orden global de candados
-Para evitar interbloqueos (deadlocks) en el Servidor Central, todos los hilos respetarán estrictamente el siguiente orden de adquisición de bloqueos:
-1. Candado sobre `GestorInventario` (sincronización de existencias).
-2. Candado sobre `ServidorPedidos.class` (sincronización de contadores globales y reportes).
-*Regla: Ningún hilo puede solicitar el candado 1 si ya sostiene el candado 2.*
+- Villa: `Villa75-OUT/so-proyecto`, commit `f850b35a99b9f60606a39c39c29021f18d2c4c6f`.
+- Avalos: `avalossaldanajosedaniel-hub/so-proyecto`, commit `5ac6cccb20124bf5aa00adbf82f3633fd7a98bb5`.
+- Bautista: `elcafecitoconmokaautista/so-proyecto`, commit `aca28d2c9435c2775c0003925c393b27b3a8bfd1`.
 
-## 3. Discusión Teórica y Secciones Críticas
+## Observación pendiente sobre Bautista
 
-**A. ¿Qué ventaja tiene que cada sucursal sea un proceso independiente frente a hacer un solo programa gigante que atienda las tres?**
-La principal ventaja es el **aislamiento y la tolerancia a fallos**. Al ser procesos independientes, cada sucursal tiene su propio espacio de direcciones en memoria. Si una sucursal sufre un error crítico (como un fallo de segmentación) o se cierra de golpe, el sistema operativo aísla el fallo; el Servidor Central y las demás sucursales seguirán operando sin interrupción. En un programa gigante, un error fatal en una sucursal tiraría todo el sistema.
+Se incorporó la versión ubicada primero en la raíz del repositorio. Esa versión todavía identifica el negocio como **FarmaciaYa** y su catálogo contiene medicamentos, aunque el dominio acordado es **Pizzería**. No se inventó ni sustituyó el catálogo. Debe adaptarse antes de validar esa sucursal.
 
-**B. Si cada sucursal tiene su propio inventario en su propio proceso, ¿hay condición de carrera entre sucursales?**
-**No hay condición de carrera entre ellas**. Al ser procesos distintos (concepto de la Semana 3), el sistema operativo le asigna a cada uno un espacio de direcciones de memoria virtual completamente separado. Al no compartir memoria física ni variables globales, es imposible que los hilos de la sucursal A modifiquen o corrompan simultáneamente los datos de la sucursal B.
+## Protocolo
 
-**C. Cuando el Servidor Central reciba pedidos de las tres sucursales al mismo tiempo, ¿qué van a compartir esos hilos y qué no?**
-* **SÍ comparten** los recursos ubicados en el *Heap* del proceso central: el objeto global del inventario, los contadores estadísticos (`piezasVendidas`, `ventasConfirmadas`) y los descriptores de archivos/sockets.
-* **NO comparten** el *Stack* (pila): cada hilo mantiene sus propias variables locales de ejecución (como el ID del pedido actual, la cantidad solicitada o el nombre del hilo que está procesando la atención).
+Las sucursales se comunicarán con el Central mediante TCP usando NDJSON (un objeto JSON UTF-8 por línea). El contrato está en `PROTOCOLO.md`. Los generadores conservan el formato interno `ID;PRODUCTO;CANTIDAD`; cada adaptador agrega la identidad de sucursal y serializa NDJSON.
 
-**D. Secciones críticas del Servidor Central**
-Las secciones críticas identificadas que requieren protección mediante exclusión mutua (`synchronized`) en el Servidor Central son:
-1. Las operaciones de consulta y descuento de stock en el inventario global (`GestorInventario`).
-2. Las operaciones aritméticas sobre los contadores estadísticos globales (`piezasVendidas`, pedidos totales).
-J
+## Estado y ejecución
+
+Este primer bloque incorpora las clases principales, catálogos y contrato de comunicación. El servidor central, adaptadores, colas por sucursal y pruebas integradas aún están pendientes. La compilación y ejecución integral se documentarán con comandos exactos después de implementar y probar los cuatro procesos; no se presentan comandos no verificados como funcionales.
+
+## Acuerdos técnicos
+
+- Todo el sistema se ejecutará desde un solo clon.
+- Cada sucursal será un proceso independiente.
+- El Central tendrá una cola acotada por sucursal y responderá con rechazo inmediato si está llena.
+- El pool de conexiones tendrá cuatro hilos y una cola acotada.
+- Se comparará cola global contra Round Robin con cargas 100, 20 y 5.
+- Las evidencias se generarán con pruebas reproducibles, no con resultados estimados.
+- Los commits se agruparán por bloques completos.
