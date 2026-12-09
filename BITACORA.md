@@ -12,9 +12,16 @@
 - Evidencia prevista: `evidencias/memoria_sistema.txt`.
 
 ## Semana 12 — Contrapresión
-- Implementado: colas acotadas por sucursal y rechazo no bloqueante cuando una cola está llena.
-- Pendiente: ejecutar prueba de saturación de una sucursal, registrar ocupación/rechazos y demostrar continuidad de las otras.
-- Evidencia prevista: `evidencias/contrapresion.txt`.
+
+- Implementado: colas acotadas independientes por sucursal y rechazo no bloqueante cuando una cola está llena.
+- Validación ejecutada el 09/12/2026 con capacidad de 3 pedidos por sucursal y demora de 1500 ms.
+- Estacionamiento: 12 enviados, 4 aceptados y 8 rechazados.
+- Farmacia: 2 enviados y 2 aceptados.
+- Tienda de redes: 2 enviados y 2 aceptados.
+- Se procesaron los 8 pedidos aceptados.
+- Se comprobó que la saturación de Estacionamiento no impidió recibir pedidos de las otras sucursales.
+- Se verificó el apagado ordenado del servidor.
+- Evidencia: `evidencias/contrapresion.txt`.
 
 ## Semana 13 — Recibos y registro consolidado
 - Implementado: log consolidado `datos/central.log` y recibos individuales por sucursal en `recibos/`.

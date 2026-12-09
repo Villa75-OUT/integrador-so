@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: FARMACIA
+ID: F102
+Producto: ibuprofeno
+Cantidad: 1
+Estado: PROCESADO
+Recibido: 1796829391848

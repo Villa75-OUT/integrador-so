@@ -1,0 +1,63 @@
+# Evidencia de contrapresión — Semana 12
+
+**Fecha:** 09/12/2026  
+**Entorno:** Ubuntu  
+**Puerto:** 5051  
+**Capacidad configurada por sucursal:** 3 pedidos  
+**Demora de procesamiento:** 1500 ms por pedido  
+**Política de planificación:** Round Robin  
+
+## Objetivo
+
+Comprobar que las colas independientes y acotadas del servidor central permiten aislar a las sucursales, rechazando pedidos cuando una cola alcanza su capacidad sin impedir que las demás continúen enviando pedidos.
+
+## Procedimiento
+
+1. Se inició el servidor central en el puerto 5051.
+2. Se configuró una capacidad de tres pedidos por sucursal.
+3. Se configuró una demora de procesamiento de 1500 ms.
+4. Se enviaron doce pedidos desde Estacionamiento.
+5. Se enviaron dos pedidos desde Farmacia.
+6. Se enviaron dos pedidos desde Tienda de equipos de redes.
+7. Se esperó a que terminaran los pedidos aceptados.
+8. Se revisaron las estadísticas y se comprobó el apagado ordenado.
+
+## Resultados
+
+| Sucursal | Enviados | Aceptados | Rechazados | Ocupación máxima |
+|---|---:|---:|---:|---:|
+| Estacionamiento | 12 | 4 | 8 | 3/3 |
+| Farmacia | 2 | 2 | 0 | 2/3 |
+| Tienda de redes | 2 | 2 | 0 | 1/3 |
+| **Total** | **16** | **8** | **8** | — |
+
+Estacionamiento recibió ocho rechazos con el mensaje `Cola de sucursal llena`.
+
+Aunque la capacidad de la cola era de tres pedidos, se aceptaron cuatro pedidos porque uno podía encontrarse en procesamiento mientras los otros tres permanecían en espera.
+
+Farmacia y Tienda de redes aceptaron todos sus pedidos, a pesar de que Estacionamiento estaba saturado.
+
+## Verificación del procesamiento
+
+El registro del servidor confirmó:
+
+- Estacionamiento: cuatro pedidos atendidos.
+- Farmacia: dos pedidos atendidos.
+- Tienda de redes: dos pedidos atendidos.
+- Total: ocho pedidos procesados.
+
+Las estadísticas finales reportaron:
+
+- ESTACIONAMIENTO: aceptados=4, rechazados=8, ocupacion_maxima=3/3.
+- FARMACIA: aceptados=2, rechazados=0, ocupacion_maxima=2/3.
+- TIENDA_EQUIPOS_REDES: aceptados=2, rechazados=0, ocupacion_maxima=1/3.
+
+Finalmente, el servidor mostró el mensaje `ServidorCentral detenido.`
+
+## Conclusión
+
+La prueba demuestra que las colas acotadas funcionan y que la saturación de una sucursal no impide la admisión de pedidos de las otras.
+
+La política de rechazo evita que una sucursal acumule pedidos indefinidamente. Además, el servidor conserva la capacidad de procesar los pedidos aceptados y finalizar mediante un apagado ordenado.
+
+**Resultado: prueba de contrapresión satisfactoria.**

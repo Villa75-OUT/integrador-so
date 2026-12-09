@@ -1,0 +1,7 @@
+RECIBO DE PEDIDO
+Sucursal: TIENDA_EQUIPOS_REDES
+ID: R102
+Producto: switch
+Cantidad: 2
+Estado: PROCESADO
+Recibido: 1796829399564
