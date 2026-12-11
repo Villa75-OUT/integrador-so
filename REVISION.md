@@ -62,3 +62,41 @@ evidencia real de que corre. La discusión teórica del README está bien
 pensada, pero sin un programa que la respalde no cuenta como evidencia del
 proyecto integrador. El representante además debe volver a subir su archivo
 de autoevaluación, que llegó vacío.
+
+## Revision 2 (semana 14)
+
+| Instrumento | Peso | Nivel |
+|---|---|---|
+| Evidencias | 45% | Bueno |
+| BITACORA.md del equipo | 25% | Suficiente |
+| Preguntas | 20% | Por integrante |
+| Autoevaluacion entre pares | 10% | Por integrante |
+
+### Evidencias
+
+En `main` no hay Servidor Central, pero en la rama `integracion/base-unificada` sí, subido la
+mañana del día de la revisión, y se evaluó esa rama. `./scripts/prueba-integracion.sh` compila
+el Central y los tres adaptadores, conecta estacionamiento, farmacia y tienda de redes por
+socket, procesa los seis pedidos, escribe `datos/central.log` y un recibo por pedido. Hay
+evidencia medida de contrapresión (capacidad 3: estacionamiento con 8 rechazos sin frenar a
+las otras dos), persistencia y descriptores, y costo de E/S con `strace -f -c`.
+
+No llega a Excelente porque los "adaptadores" (`ClienteSucursal`) solo reenvían líneas al
+Central, que procesa y emite los recibos él mismo: los servidores de cada integrante, copiados
+en `sucursales/`, no se usan. Para la próxima vez que se trabaje así, el trabajo que se entrega
+va en `main`.
+
+### BITACORA.md del equipo
+
+Semanas 12, 13 y 14 con resultados medidos; la 10 y la 11 dicen "pendiente" (no hay comparación
+contra cola global ni medición de memoria).
+
+### Preguntas
+
+Cuenta por integrante: a cada quien le cuentan sus propias dos preguntas, las mismas de
+su `REVISION.md` individual. No se promedian con las del equipo.
+
+### Autoevaluacion entre pares
+
+Cuenta por integrante: quien tiene su `<codigo>.csv` en su `so-proyecto` tiene el 10%
+completo. Cada quien lo ve en el `REVISION.md` de su repositorio individual.
